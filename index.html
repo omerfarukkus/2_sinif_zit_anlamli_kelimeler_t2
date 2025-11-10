@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2. Sınıf Zıt Anlamlı Kelimeler Testi</title>
+    <!-- Google Fonts: Quicksand -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --paper-color: #fffaf0; /* Hafif krem kağıt rengi */
+            --line-color: #cae5ff;  /* Açık mavi çizgi rengi */
+            --margin-color: #ff8080; /* Kırmızı kenar çizgisi */
+            --font-color: #333;
+            --correct-color: #4CAF50;
+            --wrong-color: #F44336;
+            --button-bg: #f4f4f9;
+            /* --button-border: #ddd; <-- Artık kullanılmıyor */
+            /* GÖRSELDEKİ RENKLER */
+            --header-bg: #4b5f43; /* Yeşil üst bar */
+            --counter-bg: #2c352a; /* Koyu soru sayacı */
+
+            /* YENİ: Seçenek daire renkleri */
+            --option-a-bg: #4285F4; /* Mavi */
+            --option-b-bg: #DB4437; /* Kırmızı */
+            --option-c-bg: #FF9800; /* Turuncu */
+            --option-prefix-text: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--font-color);
+        }
+
+        /* Defter görünümü için ana konteyner */
+        #quiz-container {
+            width: 100%;
+            max-width: 700px;
+            min-height: 550px; 
+            background-color: var(--paper-color);
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+            padding: 25px;
+
+            /* Çizgili defter efekti */
+            background-image: repeating-linear-gradient(
+                var(--paper-color) 0px,
+                var(--paper-color) 39px,
+                var(--line-color) 40px
+            );
+            line-height: 40px; /* Satır yüksekliği ile eşleşmeli */
+        }
+
+        /* Kırmızı kenar çizgisi */
+        #quiz-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50px;
+            bottom: 0;
+            width: 2px;
+            background-color: var(--margin-color);
+            opacity: 0.8;
+        }
+
+        
+        #header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            color: white; 
+        }
+
+        #lives-container {
+            display: flex;
+            gap: 5px;
+            font-size: 1.75rem; 
+        }
+
+        .life-heart {
+            transition: opacity 0.3s ease;
+        }
+
+        .life-heart.used {
+            opacity: 0.3; /* Kullanılmış can */
+        }
+
+        #question-counter-container {
+            background-color: var(--counter-bg);
+            padding: 8px 16px;
+            border-radius: 20px; /* Tam yuvarlak kenar */
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+
+        /* Tüm içerik kenar çizgisinin sağında kalmalı */
+        .content-wrapper {
+            margin-left: 65px; /* Kenar çizgisinden boşluk */
+            position: relative;
+            z-index: 1;
+        }
+
+
+        #question-text {
+            font-size: 1.5rem; 
+            font-weight: 700;
+            margin-bottom: 25px;
+            min-height: 80px; /* İki satır için yer */
+            line-height: 1.4;
+        }
+
+        #options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            font-family: 'Quicksand', sans-serif;
+            /* background-color: var(--button-bg); <-- DEĞİŞTİ */
+            background-color: transparent; /* Arka planı renksiz (şeffaf) yap */
+            border: none; /* Kenarlık kaldırıldı */
+            border-radius: 12px;
+            padding: 10px 15px;
+            width: 100%;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .option:not(:disabled):hover {
+            /* background-color: #e9e9f0; <-- DEĞİŞTİ */
+            background-color: rgba(0, 0, 0, 0.05); /* Çok hafif bir vurgu */
+            /* box-shadow: 0 2px 5px rgba(0,0,0,0.1); <-- KALDIRILDI */
+        }
+
+        .option:disabled {
+            cursor: not-allowed;
+            opacity: 0.9;
+        }
+
+        /* Seçenek Dairesi (A, B, C) */
+        .option-prefix {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--option-prefix-text);
+            flex-shrink: 0; 
+        }
+        /* Renk Sınıfları */
+        .option-prefix-a { background-color: var(--option-a-bg); }
+        .option-prefix-b { background-color: var(--option-b-bg); }
+        .option-prefix-c { background-color: var(--option-c-bg); }
+
+        /* Seçenek Metni */
+        .option-text {
+            font-size: 1.15rem;
+            font-weight: 500;
+            line-height: 1.4;
+            color: var(--font-color);
+        }
+
+        /* Soru metnindeki vurgulu kelime */
+        .highlight-word {
+            color: var(--option-b-bg); /* Vurgu için kırmızı */
+            font-weight: 700;
+        }
+
+        /* Cevap durumları için stiller */
+        .option.correct {
+            /* background-color: #e0f8e0; <-- BU SATIR SİLİNDİ */
+            /* border: 2px solid var(--correct-color); <-- BU SATIR SİLİNDİ */
+            border: none; /* Kenarlık kaldırıldı */
+            color: #226a25;
+            font-weight: 700;
+        }
+        /* Doğru cevabın metnini vurgula */
+        .option.correct .option-text {
+            color: var(--correct-color) !important;
+        }
+
+        .option.wrong {
+            /* background-color: #ffebee; <-- BU SATIR SİLİNDİ */
+            /* border: 2px solid var(--wrong-color); <-- BU SATIR SİLİNDİ */
+            border: none; /* Kenarlık kaldırıldı */
+            color: #b71c1c;
+            font-weight: 700;
+        }
+         /* Yanlış cevabın metnini vurgula */
+        .option.wrong .option-text {
+            color: var(--wrong-color) !important;
+        }
+
+        #feedback-message {
+            margin-top: 15px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            min-height: 30px;
+            text-align: center;
+        }
+        .feedback-correct {
+            color: var(--correct-color);
+        }
+        .feedback-wrong {
+            color: var(--wrong-color);
+        }
+
+
+        #results-container h2 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        #results-container p {
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+        }
+
+        #restart-button {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            background-color: #007bff;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        #restart-button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Gizleme/Gösterme */
+        .hidden {
+            display: none;
+        }
+
+        /* Mobil uyumluluk */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+            #quiz-container {
+                padding: 15px;
+                min-height: 90vh;
+            }
+            #quiz-container::before {
+                left: 30px; 
+            }
+            .content-wrapper {
+                margin-left: 40px; 
+            }
+            #lives-container {
+                right: 5px; 
+                top: 15px;
+                gap: 4px;
+            }
+            .life-heart {
+                font-size: 1.2rem;
+            }
+            #question-counter-container {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+            #question-text {
+                font-size: 1.25rem;
+                min-height: 120px; 
+            }
+            .option {
+                padding: 10px;
+                gap: 10px;
+            }
+            .option-prefix {
+                width: 30px;
+                height: 30px;
+                font-size: 0.9rem;
+            }
+            .option-text {
+                font-size: 1rem;
+            }
+            #feedback-message {
+                font-size: 1.2rem;
+            }
+            #results-container h2 {
+                font-size: 1.8rem;
+            }
+            #results-container p {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="quiz-container">
+        
+        <div class="content-wrapper">
+            <!-- YENİ HEADER BAR (CANLAR VE SORU SAYACI) -->
+            <div id="header-bar">
+                <div id="lives-container">
+                    <span class="life-heart" id="life-1">❤️</span>
+                    <span class="life-heart" id="life-2">❤️</span>
+                    <span class="life-heart" id="life-3">❤️</span>
+                    <span class="life-heart" id="life-4">❤️</span>
+                </div>
+                <div id="question-counter-container">
+                    <span id="question-counter-text">Soru 1 / 15</span>
+                </div>
+            </div>
+
+            <!-- Soru Bölümü -->
+            <div id="question-screen">
+                
+                <div id="question-text">Soru yükleniyor...</div>
+                <div id="options-container">
+                    <!-- Seçenek butonları buraya eklenecek -->
+                </div>
+                <!-- Doğru/Yanlış uyarısı -->
+                <div id="feedback-message"></div>
+
+            </div>
+
+            <!-- Sonuç Bölümü -->
+            <div id="results-container" class="hidden">
+                <h2 id="results-title">Test Bitti!</h2>
+                <p id="score-text">Puanınız hesaplanıyor...</p>
+                <button id="restart-button">Yeniden Başla</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Yüklenen görsellerden çıkarılan sorular (TÜMÜ 3 SEÇENEKLİ)
+        const questions = [
+            // Orijinal 10 soru (3 seçeneğe düşürüldü)
+            {
+                question: "'<span class='highlight-word'>Akıllı</span>' kelimesinin zıt anlamlısı aşağıdakilerden hangisidir?",
+                options: ["A. Akılsız", "B. Deli", "C. Bilgisiz"],
+                correct: 1 // A. Akılsız -> B. Deli OLARAK DÜZELTİLDİ
+            },
+            {
+                question: "Aşağıdaki sözcük ikililerinden hangisi anlam ilişkisi yönüyle diğerlerinden farklıdır?",
+                options: ["A. Fakir - Zengin", "B. Gece - Gündüz", "C. Fayda - Yarar"],
+                correct: 2 // C. Fayda - Yarar (Eş anlamlı)
+            },
+            {
+                question: "'Dedem hem <span class='highlight-word'>cömert</span> hem de nazik bir insandır.' cümlesindeki 'cömert' kelimesinin zıt anlamlısı nedir?",
+                options: ["A. Kaba", "B. Cimri", "C. Zengin"],
+                correct: 1 // B. Cimri
+            },
+            {
+                question: "Aşağıdaki kelimelerden hangisinin zıt anlamlısı <span class='highlight-word'>yoktur</span>?",
+                options: ["A. Telefon", "B. Sıcak", "C. Açık"],
+                correct: 0 // A. Telefon
+            },
+            {
+                question: "'<span class='highlight-word'>Yapay</span>' kelimesinin zıt anlamlısı aşağıdakilerden hangisidir?",
+                options: ["A. Gerçek", "B. Doğal", "C. Sahte"],
+                correct: 1 // B. Doğal
+            },
+            {
+                question: "'Aydınlık bir odadan çıkıp <span class='highlight-word'>........</span> bir koridora girdim.' cümlesinde boş bırakılan yere hangi kelime gelmelidir?",
+                options: ["A. Geniş", "B. Tenha", "C. Karanlık"],
+                correct: 2 // C. Karanlık
+            },
+            {
+                question: "'<span class='highlight-word'>Üretim</span>' kelimesinin zıt anlamlısı nedir?",
+                options: ["A. Tüketim", "B. Satış", "C. Yapım"],
+                correct: 0 // A. Tüketim
+            },
+            {
+                question: "Aşağıdaki kelime çiftlerinden hangisi zıt anlamlı <span class='highlight-word'>değildir</span>?",
+                options: ["A. Uzun - Kısa", "B. Cesur - Korkak", "C. Nazik - Kibar"], // "Güçlü - Zayıf" DEĞİŞTİRİLDİ
+                correct: 2 // C. Nazik - Kibar (Eş anlamlı)
+            },
+            {
+                question: "'<span class='highlight-word'>Gülmek</span>' fiilinin zıt anlamlısı aşağıdakilerden hangisidir?",
+                options: ["A. Gülmemek", "B. Somurtmak", "C. Ağlamak"],
+                correct: 2 // C. Ağlamak
+            },
+            {
+                question: "'Bu yolun <span class='highlight-word'>inişi</span> kolay ama çıkışı çok zor.' cümlesindeki 'iniş' kelimesinin zıt anlamlısı nedir?",
+                options: ["A. Yokuş", "B. Gitmek", "C. Giriş"],
+                correct: 0 // A. Yokuş
+            },
+            // Yeni eklenen 5 soru
+            {
+                question: "Anlamca birbirinin tam karşıtı olan kelimelere ne ad verilir?",
+                options: ["A. Eş sesli kelimeler", "B. Eş anlamlı kelimeler", "C. Zıt anlamlı kelimeler"],
+                correct: 2
+            },
+            {
+                question: "'<span class='highlight-word'>Savaş</span>' kelimesinin zıt anlamlısı aşağıdakilerden hangisidir?",
+                options: ["A. Kavga", "B. Düşman", "C. Barış"],
+                correct: 2 // C. Barış
+            },
+            {
+                question: "Aşağıdaki cümlelerin hangisinde zıt anlamlı sözcükler bir arada kullanılmıştır?",
+                options: ["A. Marketten taze ekmek ve bayat simit aldım.", "B. Yaşlı adam torununa eski bir masal anlattı.", "C. Hızlı araba daracık sokaktan geçemedi."],
+                correct: 0
+            },
+            {
+                question: "Aşağıdaki seçeneklerin hangisinde bir kelime, zıt anlamlısı ile birlikte <span class='highlight-word'>verilmemiştir</span>?",
+                options: ["A. Tekil - Çoğul", "B. Ödül - Ceza", "C. Tane - Adet"],
+                correct: 2 // C. Tane - Adet (Eş anlamlı)
+            },
+            {
+                question: "'Odanın bir duvarı <span class='highlight-word'>siyah</span>, diğer duvarları ise beyaza boyanmış.' cümlesindeki 'siyah' kelimesinin zıt anlamlısı hangisidir?",
+                options: ["A. Renkli", "B. Kara", "C. Ak"],
+                correct: 2 // Ak (Kara eş anlamlısıdır)
+            }
+        ];
+
+        // Gerekli DOM elementleri
+        const questionScreen = document.getElementById('question-screen');
+        const resultsContainer = document.getElementById('results-container');
+        const resultsTitle = document.getElementById('results-title');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const scoreText = document.getElementById('score-text');
+        const restartButton = document.getElementById('restart-button');
+        const questionCounterText = document.getElementById('question-counter-text');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const lifeHearts = document.querySelectorAll('.life-heart');
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let lives = 4;
+        const autoNextTimeout = 1500; // 1.5 saniye bekleme süresi
+
+        // Testi başlatan fonksiyon
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            lives = 4;
+            questionScreen.classList.remove('hidden');
+            resultsContainer.classList.add('hidden');
+            updateLivesDisplay();
+            showQuestion();
+        }
+
+        // Can (kalp) gösterimini güncelleyen fonksiyon
+        function updateLivesDisplay() {
+            lifeHearts.forEach((pencil, index) => {
+                if (index < lives) {
+                    pencil.classList.remove('used');
+                } else {
+                    pencil.classList.add('used');
+                }
+            });
+        }
+
+        // Soruyu ve seçenekleri ekrana getiren fonksiyon
+        function showQuestion() {
+            // Önceki seçenekleri ve uyarıyı temizle
+            optionsContainer.innerHTML = '';
+            feedbackMessage.textContent = '';
+            feedbackMessage.className = '';
+
+            // Mevcut soruyu al
+            const currentQuestion = questions[currentQuestionIndex];
+            
+            // Soru metnini güncelle (HTML etiketlerini koruyarak)
+            questionText.innerHTML = currentQuestion.question;
+            
+            questionCounterText.textContent = `Soru ${currentQuestionIndex + 1} / ${questions.length}`;
+
+            // Seçenek butonlarını oluştur
+            currentQuestion.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.classList.add('option');
+                button.dataset.index = index;
+                
+                // "A. Akılsız" metnini ayır
+                const parts = option.split('. ');
+                const prefix = parts[0]; // "B"
+                const text = parts.slice(1).join('. '); // "Akılsız"
+
+                // Daire için renk sınıfını belirle
+                let prefixClass = 'option-prefix-a';
+                if (prefix.includes('B')) prefixClass = 'option-prefix-b';
+                if (prefix.includes('C')) prefixClass = 'option-prefix-c';
+
+                // Butonun iç HTML'ini daire ve metin olarak ayarla
+                button.innerHTML = `
+                    <span class="option-prefix ${prefixClass}">${prefix}</span>
+                    <span class="option-text">${text}</span>
+                `;
+                
+                button.addEventListener('click', selectAnswer);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        // Cevap seçildiğinde çalışan fonksiyon
+        function selectAnswer(e) {
+            const selectedButton = e.currentTarget; 
+            
+            const selectedIndex = parseInt(selectedButton.dataset.index);
+            const correctIndex = questions[currentQuestionIndex].correct;
+
+            // Tüm butonları devre dışı bırak
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                // Doğru cevabı her zaman yeşil yap
+                if (parseInt(button.dataset.index) === correctIndex) {
+                    button.classList.add('correct');
+                }
+            });
+
+            // Seçilen cevap doğruysa
+            if (selectedIndex === correctIndex) {
+                score++;
+                feedbackMessage.textContent = "Doğru! ✔️";
+                feedbackMessage.className = "feedback-correct";
+            } else {
+                // Seçilen cevap yanlışsa
+                selectedButton.classList.add('wrong');
+                lives--; // Can azalt
+                updateLivesDisplay(); // Canları güncelle
+                feedbackMessage.textContent = "Yanlış! ❌";
+                feedbackMessage.className = "feedback-wrong";
+            }
+            
+            // Can bitti mi kontrolü
+            if (lives <= 0) {
+                setTimeout(() => showResults(true), autoNextTimeout); // Can bitti ekranı
+            } else {
+                // Otomatik geçiş için zamanlayıcı
+                setTimeout(nextQuestion, autoNextTimeout);
+            }
+        }
+
+        // Sonraki soruya geçen fonksiyon
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResults(false); // Test bitti ekranı
+            }
+        }
+
+        // Sonuçları gösteren fonksiyon
+        function showResults(outOfLives) {
+            questionScreen.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+            
+            if (outOfLives) {
+                resultsTitle.textContent = "Canın Bitti!";
+                scoreText.textContent = `Maalesef... Ama ${score} soru bildin.`;
+            } else {
+                resultsTitle.textContent = "Test Bitti!";
+                let resultMessage = `Tebrikler! ${questions.length} sorudan ${score} tanesini doğru bildiniz.`;
+                if (score === questions.length) {
+                    resultMessage = `Harika! ${questions.length} sorunun tamamını doğru bildiniz! 🎉`;
+                } else if (score < questions.length / 2) {
+                    resultMessage = `Tekrar denemelisin. ${questions.length} sorudan ${score} tanesini doğru bildin.`;
+                }
+                scoreText.textContent = resultMessage;
+            }
+        }
+
+        // Yeniden Başla butonu
+        restartButton.addEventListener('click', startQuiz);
+
+        // Testi ilk açılışta başlat
+        startQuiz();
+    </script>
+
+</body>
+</html>
